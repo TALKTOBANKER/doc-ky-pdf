@@ -1,0 +1,39 @@
+Đóng gói app Android "Đọc Ký PDF" từ repo GitHub TALKTOBANKER/doc-ky-pdf. Đọc README.md trong repo trước khi làm. Không Publish, build xong báo kết quả, chị tự xuất bản.
+
+NGUYÊN TẮC BẮT BUỘC — CHỈ BỌC, KHÔNG CAN THIỆP APP:
+- Aistudio chỉ bọc WebView + AdMob + Billing quanh index.html trong repo.
+- Cấm can thiệp/sửa giao diện, màu UI xanh dương, logo xanh, bố cục, font, nội dung và logic đọc/ký PDF trong index.html. Không viết lại app, không tạo giao diện mới, không đổi theme/nền/màu chữ.
+- Khóa cứng màu UI xanh dương/logo/bố cục giữ nguyên 100% như index.html, ép chế độ sáng cố định, tắt dark mode theo máy. Kiểm tra máy bật chế độ tối app vẫn nền sáng xanh dương như repo.
+- Icon app dùng đúng app-icon-512.png trong repo, không icon mặc định, không vẽ lại logo.
+- Tên app: Đọc Ký PDF. Portrait, offline đọc/ký PDF trên máy, không đăng nhập, không tải file người dùng lên mạng.
+
+ADMOB:
+- Tên app AdMob: PDF - Trình Đọc & Ký Tên
+- App ID: ca-app-pub-3785297962335569~5567861602
+- Banner: ca-app-pub-3785297962335569/8684979537
+- Quảng cáo xen kẽ: ca-app-pub-3785297962335569/4554162833
+- Banner ở đáy, không che nút bấm/nội dung, chừa vùng an toàn thanh hệ thống.
+- Quảng cáo xen kẽ chỉ hiện khi đóng file hoặc lưu PDF đã ký xong, cách nhau tối thiểu 2 phút, không hiện mỗi lần lật trang, không hiện khi đang ký tên.
+- Banner không hiện chồng khi quảng cáo xen kẽ đang hiện.
+- AdMob khởi tạo ở luồng nền, bật OPTIMIZE_INITIALIZATION và OPTIMIZE_AD_LOADING, nạp quảng cáo sau khi màn hình chính tương tác được, tránh ANR/đơ khởi động.
+- Gói tắt quảng cáo còn hạn thì tắt cả banner và xen kẽ.
+
+GÓI PHÍ VÀ BILLING:
+- Miễn phí hết tính năng đọc/tìm chữ/đánh dấu trang/ký tên/lưu PDF.
+- Gói tắt quảng cáo 39.000đ/3 tháng, subscription, mã sản phẩm doc_ky_pdf_no_ads_3m_39k.
+- Billing 8.x, một BillingClient, kết nối ngay khi mở app, tự reconnect, xếp hàng mua/khôi phục, acknowledge giao dịch, restore khi mở app và nút khôi phục mua hàng.
+- Cầu nối AndroidBilling.purchase(productId), AndroidBilling.restore(), AndroidAds gắn trước khi load trang, keep R8 cho @JavascriptInterface, test bản release.
+- Quyền com.android.vending.BILLING. Chỉ tắt quảng cáo khi native xác nhận mua/khôi phục thành công. Cấm hộp thanh toán giả, cấm mở khóa giả, không tin trạng thái lưu máy.
+
+KỸ THUẬT ĐÓNG GÓI — KHÓA CÁC LỖI HAY GẶP:
+- targetSdk API 35 trở lên, ưu tiên 36, minSdk 24.
+- nativeDebugSymbolLevel FULL, xuất mapping.txt + debug symbols kèm AAB để tải lên Play Console, không để cảnh báo thiếu biểu tượng gỡ lỗi.
+- WebView bật JavaScript/DOM storage/file local, mở được file PDF người dùng chọn, lưu/tải PDF đã ký về máy, không màn đen/trắng, không mất tiếng/hiệu ứng.
+- Vùng an toàn thanh hệ thống, nút bấm không bị che, trang gói không ép đáy.
+- Không token/key/mật khẩu/dữ liệu riêng trong repo/app. Mã AdMob ở trên là mã quảng cáo công khai trong app.
+- Tăng versionCode mỗi bản sửa, giữ nguyên package/chữ ký khi cập nhật.
+
+TEST RELEASE MÁY THẬT TRƯỚC KHI BÁO XONG:
+Mở PDF thật, lật trang, phóng to, tìm chữ, đánh dấu trang, vẽ chữ ký, gõ tên thành chữ ký, kéo đặt chữ ký, lưu PDF mới và mở lại kiểm tra chữ ký đúng trang, banner đáy không che nút, xen kẽ chỉ đóng file/lưu xong cách tối thiểu 2 phút và banner không hiện chồng, mua gói tắt quảng cáo hiện bảng Google Play thật, khôi phục mua hàng, hết hạn gói quảng cáo hiện lại, Back không văng app, máy chế độ tối vẫn nền sáng xanh dương.
+Xuất AAB + APK debug + mapping.txt + debug symbols, báo package/versionCode/versionName/targetSdk/Billing/dung lượng/kết quả test từng mục, mục chưa kiểm chứng nói thẳng chưa kiểm chứng. Không Publish.
+BẢN SỬA LỖI 2027-01-01: preview trắng/logo cắt/banner nhảy đã sửa trong index.html (ép sáng, logo contain không cắt, banner fixed đáy + padding-bottom safe-area không che nút đọc/ký, nút Tắt QC 39.000đ/3 tháng trong banner). Aistudio giữ nguyên bố cục này, native banner gắn đúng đáy dưới WebView, không overlay lên trên/nút, test mở app/PDF mẫu/ký/lưu máy thật.
